@@ -114,3 +114,124 @@ Tools and apps needed in a distro
 
 # **Linux Basics and System Startup**
 
+#### Objectives:
+- Explain what a Linux filesystem is
+- Differentiate between a disk partition and filesystem, describing each other's functions
+- Outline stages of Linux boot process
+- Prepare computer for Linux installation
+- Perform basic Linux installation on computer
+
+#### 3 Primary Linux Distros
+- Red Hat Family Systems (CentOS and Fedora)
+	- Fedora serves as upstream testing platform for RHEL
+	- CentOS is a close clone of RHEL
+	- Supports many hardware platforms
+	- Uses dnf, RPM-based package manager
+	- Widely used by enterprises that host own systems
+- SUSE Family Systems (openSUSE)
+	- SUSE Linux Enterprise Server (SLES) is upstream of openSUSE LEAP
+	- Uses RPM-based zypper package manager
+	- Includes YaST (Yet another Setup Tool) app for system administration purposes.
+	- SLES is widely used in retail
+- Debian Family Systems (Ubuntu and Linux Mint)
+	- Purely open source
+	- Debian is upstream for Ubuntu which is upstream for Linux Mint
+	- Uses DPKG-based APT package manager
+	- Ubuntu is widely used for cloud deployments
+
+#### Recommended Installation Methods
+
+Distros provide downloadable installation media, usually as an ISO image that can be written to a DVD or USB drive
+	- Images can be used to install Linux or run it temporarily
+
+Download installation media based on 2 factors:
+	- System's architecture
+	- Image's package content
+
+Minimal network installs require less downloading but might take longer based on internet speed.
+
+Methods:
+	- Virtual machine
+		- Runs inside host machine from program called a hypervisor
+		- Safest
+		- Requires CPU and memory resources
+	- Live media
+		- Runs from removable device
+		- Safe
+		- Changes don't persist after reboot
+	- Native installation
+		- Installs Linux directly on hardware
+
+#### Checklist before Install
+
+- Backup data
+- Verify architecture
+- Check hardware compatibility
+- Watch demos
+
+#### Choosing Right Distro
+
+Consider:
+- System's primary role?
+- What software does organization rely on?
+- Available storage?
+- Frequency of package updates?
+- How long does a release need to stay supported?
+- Hardware?
+
+#### Planning Install
+
+Most distro installers provide sensible layouts that works well. Usual default might make:
+	- One large partition for root filesystem
+	- Smaller swap partition used as overflow space
+
+Security Setup
+	- Set password for root (superuser) account or give regular user administrative privileges
+	- Create regular user for daily use
+
+#### Install Methods
+
+Most distros support network install
+	- Machine boots from minimal image, small enough to fit on USB drive or loaded over network, then downloads remaining packages from server during install.
+	- Network boot protocol is called PXE (Preboot Execution Environment)
+		- Allows machine to receive boot image from server on local network without local media
+
+Auto Install
+	- Usually for deploying Linux across many machines
+	- Pre-configured config file provides installer's required answers in advance
+
+### Boot Process
+
+Boot Process: Power ON -> BIOS -> Master Boot Record (MBR) or EFI Partition -> Boot Loader (e.g. GRUB) -> Kernel -> Initial RAM disk - initramfs -> /sbin/init (parent process) -> Command Shell using getty -> Graphical User Interface
+
+#### BIOS - 1st step
+
+- Course focuses on x86 architecture
+
+Basic Input/Output System (BIOS) begins startup process when computer is powered on
+
+BIOS - Small program stored on read-only memory (ROM) chip on computer motherboard
+	- First thing that runs on power-up before OS is involved
+BIOS runs series of checks and initializations called Power-On Self Test (POST)
+	- Ensures computer is functioning before OS loads
+
+#### Master Boot Record (MBR), EFI Partition, and Boot Loader
+
+Once POST is complete, control passes from BIOS to boot loader
+- The boot loaders is usually stored on hard disk or solid-state drive (SSD)
+
+Boot loader resides in boot sector of traditional BIOS/MBR systems
+More modern systems that used (Unified) Extensible Firmware Interface (EFI or UEFI), it is stored in EFI partition
+- System gets info such as date, time, and hardware config from CMOS. Retains data even when system is powered off.
+
+Boot Loaders:
+- GRUB (GRand Unified Boot Loader) - Most common for Linux
+- ISOLINUX - Used for removable media
+- DAS U-Boot - Commonly used for embedded systems and appliances
+
+#### Boot Loader in Action
+
+Two main stages:
+	- For BIOS/MBR:
+		1. Boot loader has partition table to locate bootable partition
+		2. Loads second-stage boot loader into RAM (Random Access Memory)
