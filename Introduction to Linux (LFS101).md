@@ -121,6 +121,7 @@ Tools and apps needed in a distro
 - Prepare computer for Linux installation
 - Perform basic Linux installation on computer
 
+## Linux Distro Installation
 #### 3 Primary Linux Distros
 - Red Hat Family Systems (CentOS and Fedora)
 	- Fedora serves as upstream testing platform for RHEL
@@ -200,7 +201,7 @@ Auto Install
 	- Usually for deploying Linux across many machines
 	- Pre-configured config file provides installer's required answers in advance
 
-### Boot Process
+## Boot Process
 
 Boot Process: Power ON -> BIOS -> Master Boot Record (MBR) or EFI Partition -> Boot Loader (e.g. GRUB) -> Kernel -> Initial RAM disk - initramfs -> /sbin/init (parent process) -> Command Shell using getty -> Graphical User Interface
 
@@ -235,3 +236,115 @@ Two main stages:
 	- For BIOS/MBR:
 		1. Boot loader has partition table to locate bootable partition
 		2. Loads second-stage boot loader into RAM (Random Access Memory)
+	- For EFI/UEFI method:
+		- UEFI firmware reads boot manager data to determine what UEFI app should be launched and where it is located (which disk and partition contain the EFI System Partition (ESP))
+		- Firmware launches defined UEFI app (Ex: GRUB) as specified in boot entry
+		- More complex, but more flexible and customizable
+		Second-stage boot loader is usually under the/boot directory
+			1. Splash screen appears, letting you select OS and/or kernel version to boot
+			2. Once OS/kernel selected, boot loader loads kernel into RAM and passes control to OS.
+		- Kernel usually needs to uncompress itself
+
+#### Initial RAM Disk
+
+- Once kernel uncompresses and completes checks, it needs to mount root filesystem to access system tools, but drivers needed to talk to hardware are often on the same filesystem
+	- System uses Initial RAM Disk (initramfs) as temp bridge
+
+- initramfs is a small, compressed filesystem image boot loader pulls into mem alongside kernel
+	Acts as specialized toolkit to prepare system for final environment
+	- Driver loading via udev
+		initramfs uses udev (user device) system to scan hardware
+		Identifies present mass storage controllers and matching drivers
+		loads them kernel can "see disk"
+	- Filesystem Support
+		Provides kernel with logic needed to read filesystem type
+	- Validation and Mounting
+		Once hardware is reachable, initramfs locates root filesystem, checks for errors, and prepares it for final mounting process
+
+Transition to OS
+	1. mount program attaches physical storage to point in system hierarchy (mount point), notifying OS filesystem is live
+	2. System performs "switch root," pivoting from temp initramfs to real root filesystem on disk
+	3. initramfs is wiped to save space. Control passed to init program (/sbin/init)
+
+#### Text-Mode Login
+
+Prompt to input username and password to access command shell
+
+Linux is able to handle many sessions at same time through virtual terminals
+	How to move between them:
+	- Switching in Text-Mode
+		Switch between text terminals with ALT and Function key
+	- Switching from Graphical Environment
+		If in a GUI, must press CTRL+ALT plus needed Function key to reach text console
+	- Standard Config
+		Most distros provide 6 text terminals and one graphical terminal, accessible with F1 or F2
+	- Return to GUI
+		Press F1 or F7 (combined with CTRL+ALT) to go back to GUI
+
+Once you login through a text terminal, usually greeted with command shell
+- bash (GNU Bourne Again Shell) is most common login shell for most Linux distros
+- Prompt: Shell displays text prompt to signal ready for input. Indicated by $ or #
+- Execution Cycle: Type command and press enter to execute task and displays new prompt for next command
+## Kernel, Init and Services
+
+#### Linux Kernel
+
+Once boot loader pulls kernel and initramfs into mem, kernel takes control of system. 1st priority is to transform raw hardware into a usable system
+
+As soon kernel is active in RAM, it begins comprehensive config process to "claim" hardware.
+- Memory Management
+	- How to share mem between OS and apps
+- Processor Setup
+	- Finds and initializes available CPUs
+- I/O and Storage
+	- Finds and configs all attached input/output subsystems and storage devices. Ensures communication between everything to keyboard and hard drive
+Also starts user space
+
+#### /sbin/init and Services
+
+/sbin/init is 1st process to run on system and parents all other processes
+
+Role:
+- Starts background services and apps needed
+- Manages system. Only exemption is kernel processes
+- Maintenance
+- System Shutdown
+
+#### Linux Startup Alternatives: Why the Industry Evolved
+
+- Bottlenecks
+- Need for speed
+- Complex Maintenance
+
+2 alternatives:
+	- Upstart
+		- Developed by Ubuntu in 2006. Later adopted by Fedora and RHEL 6. Now phased out
+	- systemd
+		- 1st adopted by Fedora in 2011. Became standard for RHEL, 7, SUSE, and Ubuntu
+
+#### systemd Features
+
+Advantages:
+- Parallelization
+- Declarative Config
+- New init
+
+systemct1 command is primary tool for interacting with systemd manager.
+
+Syntax to manage services like Apache Web Server
+(In most commands, .service extension can be omitted)
+
+1. Real-Time Service Control
+	To change state of service on currently running system. 
+	>$ sudo systemctl start apache2
+	>$ sudo systemctl stop apache2
+	>$ sudo systemctl restart apache2
+
+2. Boot-Time Config
+	Whether service should launch automatically when computer turns on.
+	> $ sudo systemctl enable apache2
+	> $ sudo systemctl disable apache2
+
+3. Monitor System Health
+	Check if service is running, view logs, see process ID (PID)
+	> $ sudo systemctl status apache2
