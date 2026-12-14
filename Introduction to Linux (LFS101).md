@@ -329,22 +329,101 @@ Advantages:
 - Declarative Config
 - New init
 
-systemct1 command is primary tool for interacting with systemd manager.
+systemctl command is primary tool for interacting with systemd manager.
+Apache2 more common on Debian/Ubuntu; Red Hat and Fedora usually use httpd
 
 Syntax to manage services like Apache Web Server
 (In most commands, .service extension can be omitted)
-
 1. Real-Time Service Control
 	To change state of service on currently running system. 
-	>$ sudo systemctl start apache2
-	>$ sudo systemctl stop apache2
-	>$ sudo systemctl restart apache2
+	- $ sudo systemctl start apache2
+	- $ sudo systemctl stop apache2
+	- $ sudo systemctl restart apache2
 
 2. Boot-Time Config
 	Whether service should launch automatically when computer turns on.
-	> $ sudo systemctl enable apache2
-	> $ sudo systemctl disable apache2
+	-  $ sudo systemctl enable apache2
+	-  $ sudo systemctl disable apache2
 
 3. Monitor System Health
 	Check if service is running, view logs, see process ID (PID)
-	> $ sudo systemctl status apache2
+	-  $ sudo systemctl status apache2
+
+# Understanding the Linux Filesystem
+
+#### Common Linux Filesystem Types
+
+Filesystem is like a library and organized like one.
+
+Supported filesystem types on Linux (depends on hardware and use case):
+- Conventional disk Filesystems
+	- "Workhorses" for hard drives and SSDs
+	- Ex: ext4 (most common), XFS (for large files). and Btrfs
+- Flash Storage Filesystems
+	- Optimized for raw flash memory, such as ubifs or yaffs
+- Special Purpose Filesystems
+	- Only exist in memory to provide system info such as procfs (found at /proc) or tmpfs (temporary volatile storage)
+- Database Filesystems
+	- Treats data more like objects and rows instead of files and folders
+	- Designed for speedy search. metadata richness, and data integrity
+
+#### Partitions and Filesystems
+
+Partition represents a dedicated subsection of physical media like a floor in an office building
+Identified in Linux as device files, such as /dev/sda1 for 1st partition on primary drive
+
+Filesystem is logical structure that stores and accesses files in partition space
+	The filing cabinets in office building analogy
+
+"Formatting" partition means to install a filesystem to organize it, otherwise it's just going to be raw binary
+
+- Final step is mounting, which bridges gap between partition and usable folder structure
+- Linux does not use C: or D:
+	- Instead, it "attaches" filesystem of a partition to a specific directory, known as a mount point
+- Ex: Mount /dev/sdb1 to /home directory
+	- Any file saved in /home is physically written to specific partition
+	- Allows Linux to treat multiple disks and partitions as one unified tree of files
+
+Windows treats each partition and drive as separate entities identified by a letter
+Linux combines all partitions into single tree
+
+#### The Filesystem Hierarchy Standard
+
+Defines where files go
+
+Key FHS top-level directories
+
+|      Directory      | Purpose                                                                                                   |
+| :-----------------: | --------------------------------------------------------------------------------------------------------- |
+|          /          | Root of entire filesystem tree                                                                            |
+|        /home        | Personal directory for each user (e.g., /home/student)                                                    |
+|        /root        | Home directory for system superuser. Separate from /home for security                                     |
+|        /etc         | System-wide config files                                                                                  |
+|  /bin and /usr/bin  | Needed user-facing programs and commands (e.g., ls, cp, bash)                                             |
+| /sbin and /usr/sbin | System administration programs used by root user                                                          |
+|  /lib and /usr/lib  | Shared libraries required by programs in /bin and /sbin                                                   |
+|        /var         | Variable data that changes during normal operation                                                        |
+|        /tmp         | Temporary files created by apps                                                                           |
+|        /dev         | Device files. Represents hardware                                                                         |
+|        /proc        | Virtual filesystem exposing real-time info about running processes and the kernel. Nothing stored on disk |
+|        /sys         | Virtual filesystem providing structured interface to kernel and hardware info                             |
+|        /boot        | Files needed to start system, including kernel                                                            |
+|        /run         | Runtime processes started since last boot                                                                 |
+Removable media such as USB drives are also accessed through filesystem tree.
+Ex: Plugging in USB drive labeled FEDORA while username is student. USB drive can be found at /run/media/student/FEDORA/.
+
+#### A Closer Look at the Filesystem Hierarchy
+
+Linux is case-sensitive unlike Windows and macOS
+
+##### /usr Directory
+Why do some directories has /usr counterparts (e.g., /usr/bin, /usr/sbin)
+
+- Directories directory under / contain only what is needed to boot system and perform basic recovery 
+- Everything else lives under /usr.
+- Originally stood for "Unix System Resources"
+- Best understood as home of OS's general-purpose software layer
+
+Most modern Distros removed distinction between /bin and /usr/bin and their counterparts
+- If you're looking for a program or tool, look at /usr/bin first
+- If software was installed manually or compiled from source, check /usr/local/bin
