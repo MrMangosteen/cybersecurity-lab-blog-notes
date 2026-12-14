@@ -409,8 +409,9 @@ Key FHS top-level directories
 |        /sys         | Virtual filesystem providing structured interface to kernel and hardware info                             |
 |        /boot        | Files needed to start system, including kernel                                                            |
 |        /run         | Runtime processes started since last boot                                                                 |
+##### Removable Media
 Removable media such as USB drives are also accessed through filesystem tree.
-Ex: Plugging in USB drive labeled FEDORA while username is student. USB drive can be found at /run/media/student/FEDORA/.
+	Ex: Plugging in USB drive labeled FEDORA while username is student. USB drive can be found at /run/media/student/FEDORA/.
 
 #### A Closer Look at the Filesystem Hierarchy
 
