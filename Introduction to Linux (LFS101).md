@@ -349,7 +349,7 @@ Syntax to manage services like Apache Web Server
 	Check if service is running, view logs, see process ID (PID)
 	-  $ sudo systemctl status apache2
 
-# Understanding the Linux Filesystem
+## Understanding the Linux Filesystem
 
 #### Common Linux Filesystem Types
 
@@ -428,3 +428,63 @@ Why do some directories has /usr counterparts (e.g., /usr/bin, /usr/sbin)
 Most modern Distros removed distinction between /bin and /usr/bin and their counterparts
 - If you're looking for a program or tool, look at /usr/bin first
 - If software was installed manually or compiled from source, check /usr/local/bin
+
+
+# Graphical Interface
+
+#### Objectives:
+- Log in and out of a graphical interface session and safely shut down the system
+- Perform essential day-to-day operations using the graphical interface
+- Apply desktop customization settings to create a personalized and efficient workspace
+#### CLI vs. GUI
+Command Line Interface (CLI):
+	- More central role in daily use than Command Prompt and Powershell on Windows, and Terminal on macOS
+	- Better for automation
+	- More precise control
+
+Graphical User Interface (GUI):
+	- Intuitive and visual
+	- Easy to understand
+
+### How the Graphical Desktop Loads
+
+Handled by Display Manager
+	- Starts graphics system
+	- Presents login screen
+	- Launches desktop environment after login
+
+- On GNOME-based systems such as Ubuntu, Fedora, and RHEL, default display manager is GDM3 (GNOME Display Manager)
+- KDE-based systems use SDDM (Simple Desktop Display Manager) on modern installs
+	- Older docs may use KDE as KDE's display manager; However, it has been discontinued
+
+- Display manager depends on a display server which handles communication between hardware and graphical apps
+- Historically run by X Window System, but replaced by Wayland due to security, performance, and support limitations
+
+Command to start display manager:
+	On Ubuntu and some Debian-based systems: 
+	- sudo systemctl start gdm3
+	On Fedora and RHEL
+	- sudo systemctl start gdm
+
+### Desktop Environment
+
+- Desktop environment is separate and interchangeable component of Linux opposed to Windows or macOS
+
+- Built around 2 core parts:
+	- Session manager to start and maintain elements of graphical session
+	- Window manager to control how windows are displayed, moved, resized, and decorated on screen
+
+- GNOME:
+	- Most common desktop environment
+
+- KDE-Plasma:
+	- More feature rich
+	- More configurable
+
+GNOME Tweaks:
+- Allows interface, document, and monospace fonts to be changed
+- Modify window titlebar layouts and button placement
+- Change icone themes, cursor themes, and legacy (GTK) themes
+- Configure keyboard behavior and keybinds
+- Manage startup apps
+- Install and enable GNOME Shell extensions
